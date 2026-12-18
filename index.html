@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Simple</title>
+<style>
+*{font-family:Arial;margin:0;padding:0;box-sizing:border-box}
+body{background:#ffffff;color:#000000;padding:12px}
+.caja{background:#f5f5f5;padding:12px;border-radius:8px;margin-bottom:12px}
+#cajaMensajes{height:320px;border:1px solid #cccccc;border-radius:8px;padding:10px;overflow-y:auto;margin-bottom:10px}
+.mensaje{background:#ffffff;padding:8px;border-radius:6px;margin-bottom:8px;border:1px solid #ddd}
+img{max-width:180px;border-radius:6px;margin-top:6px}
+input,button{padding:10px;border-radius:6px;border:1px solid #ccc;margin:6px 0;width:100%}
+button{background:#2563eb;color:#ffffff;cursor:pointer;border:none}
+.fotoPerfil{width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-right:6px}
+#listaDisponibles{display:none;background:#eeeeee;padding:10px;border-radius:8px;margin-bottom:10px}
+.usuarioActivo{padding:6px;margin:4px 0;background:#dddddd;border-radius:6px;cursor:pointer}
+.usuarioActivo:hover{background:#cccccc}
+</style>
+</head>
+<body>
+<div class="caja">
+<h3>Tu perfil</h3>
+<input type="text" id="nombreUsuario" placeholder="Escribe tu nombre">
+<input type="file" id="fotoPerfilInput" accept="image/*">
+<button onclick="guardarPerfil()">Guardar perfil</button>
+</div>
+
+<!-- BOTÓN OCULTO PARA AGREGAR EN EL FUTURO
+<div class="caja">
+<button onclick="mostrarDisponibles()">Enviar mensaje privado</button>
+<div id="listaDisponibles"></div>
+</div>
+-->
+
+<div class="caja">
+<h3>Chat</h3>
+<div id="cajaMensajes"></div>
+<input type="text" id="entradaMensaje" placeholder="Escribe mensaje">
+<input type="file" id="fotoChatInput" accept="image/*">
+<button onclick="enviarMensaje()">Enviar</button>
+</div>
+
+<script>
+function guardarPerfil(){
+  var nombre=document.getElementById("nombreUsuario").value.trim();
+  if(nombre!==""){
+    localStorage.setItem("miNombre",nombre);
+  }
+  var archivo=document.getElementById("fotoPerfilInput").files[0];
+  if(archivo){
+    var lector=new FileReader();
+    lector.onload=function(e){
+      localStorage.setItem("miFotoPerfil",e.target.result);
+    };
+    lector.readAsDataURL(archivo);
+  }
+  alert("Perfil guardado");
+}
+
+// FUNCIÓN OCULTA PARA AGREGAR EN EL FUTURO
+/*
+function mostrarDisponibles(){
+  var yo = localStorage.getItem("miNombre");
+  if(!yo){
+    alert("Primero guarda tu nombre");
+    return;
+  }
+  var caja=document.getElementById("listaDisponibles");
+  caja.style.display="block";
+  caja.innerHTML="<strong>Personas activas:</strong><br>";
+  var activos = [];
+  caja.innerHTML += "<em>(Para mostrar personas reales necesitarías un servidor)</em>";
+}
+*/
+
+function enviarMensaje(){
+  var remitente=localStorage.getItem("miNombre");
+  var texto=document.getElementById("entradaMensaje").value.trim();
+  var foto=document.getElementById("fotoChatInput").files[0];
+  if(!remitente){alert("Primero guarda tu nombre");return;}
+  var todosMensajes=JSON.parse(localStorage.getItem("todosLosMensajes")||"[]");
+  if(foto){
+    var lector=new FileReader();
+    lector.onload=function(e){
+      todosMensajes.push({de:remitente,texto:texto,imagen:e.target.result});
+      localStorage.setItem("todosLosMensajes",JSON.stringify(todosMensajes));
+      cargarMensajes();
+    };
+    lector.readAsDataURL(foto);
+  }else if(texto!==""){
+    todosMensajes.push({de:remitente,texto:texto});
+    localStorage.setItem("todosLosMensajes",JSON.stringify(todosMensajes));
+    cargarMensajes();
+  }
+  document.getElementById("entradaMensaje").value="";
+  document.getElementById("fotoChatInput").value="";
+}
+
+function cargarMensajes(){
+  var todosMensajes=JSON.parse(localStorage.getItem("todosLosMensajes")||"[]");
+  var caja=document.getElementById("cajaMensajes");
+  caja.innerHTML="";
+  for(var i=0;i<todosMensajes.length;i++){
+    var m=todosMensajes[i];
+    var div=document.createElement("div");
+    div.className="mensaje";
+    var fotoPerfilGuardada=localStorage.getItem("miFotoPerfil");
+    if(fotoPerfilGuardada){
+      div.innerHTML+="<img class='fotoPerfil' src='"+fotoPerfilGuardada+"'>";
+    }
+    div.innerHTML+="<strong>"+m.de+":</strong> "+(m.texto || "");
+    if(m.imagen){
+      var img=document.createElement("img");
+      img.src=m.imagen;
+      img.onclick=function(){
+        window.open(this.src,"_blank");
+      };
+      div.appendChild(img);
+    }
+    caja.appendChild(div);
+  }
+  caja.scrollTop=caja.scrollHeight;
+}
+
+window.onload=function(){
+  cargarMensajes();
+};
+</script>
+</body>
+</html>
