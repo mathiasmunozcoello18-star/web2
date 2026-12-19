@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat del Curso</title>
+<style>
+*{font-family:Arial, sans-serif;margin:0;padding:0;box-sizing:border-box}
+body{background:#ffffff;color:#000000;padding:16px}
+
+/* === PANTALLA DE NOMBRE === */
+#pantallaNombre{text-align:center;padding-top:80px}
+#pantallaNombre h2{font-weight:normal;font-size:22px;margin-bottom:30px}
+#pantallaNombre input{width:220px;padding:8px 10px;border:1px solid #ccc;border-radius:2px;font-size:14px;margin-bottom:15px}
+#pantallaNombre button{background:#E2E2E2;border:none;padding:8px 16px;font-size:14px;cursor:pointer;border-radius:2px;color:#000000}
+
+/* === PANTALLA DEL CHAT === */
+#pantallaChat{display:none}
+.cabecera{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #eee}
+.cabecera span{font-size:14px;color:#333;margin-right:8px}
+.cabecera button{background:#E2E2E2;border:none;padding:4px 8px;font-size:12px;cursor:pointer;border-radius:2px;color:#000000}
+
+#cajaMensajes{height:340px;border:1px solid #ccc;background:#fff;padding:8px;overflow-y:auto;margin-bottom:10px}
+.mensaje{margin-bottom:6px;font-size:14px;line-height:1.4}
+.mensaje strong{color:#111}
+
+.entrada{display:flex;gap:6px}
+.entrada input{flex:1;padding:8px 10px;border:1px solid #ccc;border-radius:2px;font-size:14px}
+.entrada button{background:#E2E2E2;border:none;padding:8px 14px;font-size:14px;cursor:pointer;border-radius:2px;color:#000000}
+</style>
+</head>
+<body>
+
+<!-- === PANTALLA: PEDIR NOMBRE === -->
+<div id="pantallaNombre">
+<h2>Hola, por favor agrege su nombre</h2>
+<input type="text" id="entradaNombre" placeholder="Nombre">
+<br>
+<button onclick="guardarNombre()">OK</button>
+</div>
+
+<!-- === PANTALLA: CHAT === -->
+<div id="pantallaChat">
+<div class="cabecera">
+<span id="etiquetaNombre">Tú: </span>
+<button onclick="cambiarNombre()">Cambiar nombre</button>
+</div>
+
+<div id="cajaMensajes"></div>
+
+<div class="entrada">
+<input type="text" id="entradaMensaje" placeholder="Escribe aquí...">
+<button onclick="enviarMensaje()">OK</button>
+</div>
+</div>
+
+<script type="text/javascript">
+// Cargar pantalla al iniciar
+cargarPantalla();
+
+function guardarNombre(){
+  var nombre = document.getElementById("entradaNombre").value;
+  if(nombre !== ""){
+    localStorage.setItem("nombreUsuario", nombre);
+    mostrarChat();
+  }
+}
+
+function mostrarChat(){
+  var nombreGuardado = localStorage.getItem("nombreUsuario");
+  if(nombreGuardado !== null){
+    document.getElementById("pantallaNombre").style.display = "none";
+    document.getElementById("pantallaChat").style.display = "block";
+    document.getElementById("etiquetaNombre").innerHTML = "Tú: " + nombreGuardado;
+    cargarMensajes();
+  }
+}
+
+function cargarPantalla(){
+  var nombreGuardado = localStorage.getItem("nombreUsuario");
+  if(nombreGuardado !== null){
+    mostrarChat();
+  }
+}
+
+function cambiarNombre(){
+  var nuevoNombre = prompt("Escribe tu nuevo nombre:");
+  if(nuevoNombre !== "" && nuevoNombre !== null){
+    localStorage.setItem("nombreUsuario", nuevoNombre);
+    document.getElementById("etiquetaNombre").innerHTML = "Tú: " + nuevoNombre;
+  }
+}
+
+function enviarMensaje(){
+  var remitente = localStorage.getItem("nombreUsuario");
+  var texto = document.getElementById("entradaMensaje").value;
+  if(texto === ""){
+    return;
+  }
+
+  var todosMensajes = localStorage.getItem("listaMensajes");
+  if(todosMensajes === null){
+    todosMensajes = "[]";
+  }
+  var arrayMensajes = JSON.parse(todosMensajes);
+  arrayMensajes.push({ de: remitente, texto: texto });
+  localStorage.setItem("listaMensajes", JSON.stringify(arrayMensajes));
+
+  document.getElementById("entradaMensaje").value = "";
+  cargarMensajes();
+}
+
+function cargarMensajes(){
+  var todosMensajes = localStorage.getItem("listaMensajes");
+  if(todosMensajes === null){
+    todosMensajes = "[]";
+  }
+  var arrayMensajes = JSON.parse(todosMensajes);
+  var caja = document.getElementById("cajaMensajes");
+  caja.innerHTML = "";
+
+  for(var i = 0; i < arrayMensajes.length; i++){
+    var m = arrayMensajes[i];
+    var div = document.createElement("div");
+    div.className = "mensaje";
+    div.innerHTML = "<strong>" + m.de + ":</strong> " + m.texto;
+    caja.appendChild(div);
+  }
+  caja.scrollTop = caja.scrollHeight;
+}
+</script>
+</body>
+</html>
