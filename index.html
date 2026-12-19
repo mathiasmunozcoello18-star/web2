@@ -3,130 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat Simple</title>
+<title>Chat del Curso</title>
 <style>
-*{font-family:Arial;margin:0;padding:0;box-sizing:border-box}
-body{background:#ffffff;color:#000000;padding:12px}
-.caja{background:#f5f5f5;padding:12px;border-radius:8px;margin-bottom:12px}
-#cajaMensajes{height:320px;border:1px solid #cccccc;border-radius:8px;padding:10px;overflow-y:auto;margin-bottom:10px}
-.mensaje{background:#ffffff;padding:8px;border-radius:6px;margin-bottom:8px;border:1px solid #ddd}
-img{max-width:180px;border-radius:6px;margin-top:6px}
-input,button{padding:10px;border-radius:6px;border:1px solid #ccc;margin:6px 0;width:100%}
-button{background:#2563eb;color:#ffffff;cursor:pointer;border:none}
-.fotoPerfil{width:40px;height:40px;border-radius:50%;vertical-align:middle;margin-right:6px}
-#listaDisponibles{display:none;background:#eeeeee;padding:10px;border-radius:8px;margin-bottom:10px}
-.usuarioActivo{padding:6px;margin:4px 0;background:#dddddd;border-radius:6px;cursor:pointer}
-.usuarioActivo:hover{background:#cccccc}
+*{font-family:Arial, sans-serif;margin:0;padding:0;box-sizing:border-box}
+body{background:#ffffff;color:#000000;padding:16px}
+
+/* === PANTALLA DE NOMBRE === */
+#pantallaNombre{text-align:center;padding-top:80px}
+#pantallaNombre h2{font-weight:normal;font-size:22px;margin-bottom:30px}
+#pantallaNombre input{width:220px;padding:8px 10px;border:1px solid #ccc;border-radius:2px;font-size:14px;margin-bottom:15px}
+#pantallaNombre button{background:#E2E2E2;border:none;padding:8px 16px;font-size:14px;cursor:pointer;border-radius:2px;color:#000000}
+
+/* === PANTALLA DEL CHAT === */
+#pantallaChat{display:none}
+.cabecera{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #eee}
+.cabecera span{font-size:14px;color:#333;margin-right:8px}
+.cabecera button{background:#E2E2E2;border:none;padding:4px 8px;font-size:12px;cursor:pointer;border-radius:2px;color:#000000}
+
+#cajaMensajes{height:340px;border:1px solid #ccc;background:#fff;padding:8px;overflow-y:auto;margin-bottom:10px}
+.mensaje{margin-bottom:6px;font-size:14px;line-height:1.4}
+.mensaje strong{color:#111}
+
+.entrada{display:flex;gap:6px}
+.entrada input{flex:1;padding:8px 10px;border:1px solid #ccc;border-radius:2px;font-size:14px}
+.entrada button{background:#E2E2E2;border:none;padding:8px 14px;font-size:14px;cursor:pointer;border-radius:2px;color:#000000}
 </style>
 </head>
 <body>
-<div class="caja">
-<h3>Tu perfil</h3>
-<input type="text" id="nombreUsuario" placeholder="Escribe tu nombre">
-<input type="file" id="fotoPerfilInput" accept="image/*">
-<button onclick="guardarPerfil()">Guardar perfil</button>
+
+<!-- === PANTALLA: PEDIR NOMBRE === -->
+<div id="pantallaNombre">
+<h2>Hola, por favor agrege su nombre</h2>
+<input type="text" id="entradaNombre" placeholder="Nombre">
+<br>
+<button onclick="guardarNombre()">OK</button>
 </div>
 
-<!-- BOTÓN OCULTO PARA AGREGAR EN EL FUTURO
-<div class="caja">
-<button onclick="mostrarDisponibles()">Enviar mensaje privado</button>
-<div id="listaDisponibles"></div>
+<!-- === PANTALLA: CHAT === -->
+<div id="pantallaChat">
+<div class="cabecera">
+<span id="etiquetaNombre">Tú: </span>
+<button onclick="cambiarNombre()">Cambiar nombre</button>
 </div>
--->
 
-<div class="caja">
-<h3>Chat</h3>
 <div id="cajaMensajes"></div>
-<input type="text" id="entradaMensaje" placeholder="Escribe mensaje">
-<input type="file" id="fotoChatInput" accept="image/*">
-<button onclick="enviarMensaje()">Enviar</button>
+
+<div class="entrada">
+<input type="text" id="entradaMensaje" placeholder="Escribe aquí...">
+<button onclick="enviarMensaje()">OK</button>
+</div>
 </div>
 
-<script>
-function guardarPerfil(){
-  var nombre=document.getElementById("nombreUsuario").value.trim();
-  if(nombre!==""){
-    localStorage.setItem("miNombre",nombre);
+<script type="text/javascript">
+// Cargar pantalla al iniciar
+cargarPantalla();
+
+function guardarNombre(){
+  var nombre = document.getElementById("entradaNombre").value;
+  if(nombre !== ""){
+    localStorage.setItem("nombreUsuario", nombre);
+    mostrarChat();
   }
-  var archivo=document.getElementById("fotoPerfilInput").files[0];
-  if(archivo){
-    var lector=new FileReader();
-    lector.onload=function(e){
-      localStorage.setItem("miFotoPerfil",e.target.result);
-    };
-    lector.readAsDataURL(archivo);
-  }
-  alert("Perfil guardado");
 }
 
-// FUNCIÓN OCULTA PARA AGREGAR EN EL FUTURO
-/*
-function mostrarDisponibles(){
-  var yo = localStorage.getItem("miNombre");
-  if(!yo){
-    alert("Primero guarda tu nombre");
-    return;
-  }
-  var caja=document.getElementById("listaDisponibles");
-  caja.style.display="block";
-  caja.innerHTML="<strong>Personas activas:</strong><br>";
-  var activos = [];
-  caja.innerHTML += "<em>(Para mostrar personas reales necesitarías un servidor)</em>";
-}
-*/
-
-function enviarMensaje(){
-  var remitente=localStorage.getItem("miNombre");
-  var texto=document.getElementById("entradaMensaje").value.trim();
-  var foto=document.getElementById("fotoChatInput").files[0];
-  if(!remitente){alert("Primero guarda tu nombre");return;}
-  var todosMensajes=JSON.parse(localStorage.getItem("todosLosMensajes")||"[]");
-  if(foto){
-    var lector=new FileReader();
-    lector.onload=function(e){
-      todosMensajes.push({de:remitente,texto:texto,imagen:e.target.result});
-      localStorage.setItem("todosLosMensajes",JSON.stringify(todosMensajes));
-      cargarMensajes();
-    };
-    lector.readAsDataURL(foto);
-  }else if(texto!==""){
-    todosMensajes.push({de:remitente,texto:texto});
-    localStorage.setItem("todosLosMensajes",JSON.stringify(todosMensajes));
+function mostrarChat(){
+  var nombreGuardado = localStorage.getItem("nombreUsuario");
+  if(nombreGuardado !== null){
+    document.getElementById("pantallaNombre").style.display = "none";
+    document.getElementById("pantallaChat").style.display = "block";
+    document.getElementById("etiquetaNombre").innerHTML = "Tú: " + nombreGuardado;
     cargarMensajes();
   }
-  document.getElementById("entradaMensaje").value="";
-  document.getElementById("fotoChatInput").value="";
+}
+
+function cargarPantalla(){
+  var nombreGuardado = localStorage.getItem("nombreUsuario");
+  if(nombreGuardado !== null){
+    mostrarChat();
+  }
+}
+
+function cambiarNombre(){
+  var nuevoNombre = prompt("Escribe tu nuevo nombre:");
+  if(nuevoNombre !== "" && nuevoNombre !== null){
+    localStorage.setItem("nombreUsuario", nuevoNombre);
+    document.getElementById("etiquetaNombre").innerHTML = "Tú: " + nuevoNombre;
+  }
+}
+
+function enviarMensaje(){
+  var remitente = localStorage.getItem("nombreUsuario");
+  var texto = document.getElementById("entradaMensaje").value;
+  if(texto === ""){
+    return;
+  }
+
+  var todosMensajes = localStorage.getItem("listaMensajes");
+  if(todosMensajes === null){
+    todosMensajes = "[]";
+  }
+  var arrayMensajes = JSON.parse(todosMensajes);
+  arrayMensajes.push({ de: remitente, texto: texto });
+  localStorage.setItem("listaMensajes", JSON.stringify(arrayMensajes));
+
+  document.getElementById("entradaMensaje").value = "";
+  cargarMensajes();
 }
 
 function cargarMensajes(){
-  var todosMensajes=JSON.parse(localStorage.getItem("todosLosMensajes")||"[]");
-  var caja=document.getElementById("cajaMensajes");
-  caja.innerHTML="";
-  for(var i=0;i<todosMensajes.length;i++){
-    var m=todosMensajes[i];
-    var div=document.createElement("div");
-    div.className="mensaje";
-    var fotoPerfilGuardada=localStorage.getItem("miFotoPerfil");
-    if(fotoPerfilGuardada){
-      div.innerHTML+="<img class='fotoPerfil' src='"+fotoPerfilGuardada+"'>";
-    }
-    div.innerHTML+="<strong>"+m.de+":</strong> "+(m.texto || "");
-    if(m.imagen){
-      var img=document.createElement("img");
-      img.src=m.imagen;
-      img.onclick=function(){
-        window.open(this.src,"_blank");
-      };
-      div.appendChild(img);
-    }
+  var todosMensajes = localStorage.getItem("listaMensajes");
+  if(todosMensajes === null){
+    todosMensajes = "[]";
+  }
+  var arrayMensajes = JSON.parse(todosMensajes);
+  var caja = document.getElementById("cajaMensajes");
+  caja.innerHTML = "";
+
+  for(var i = 0; i < arrayMensajes.length; i++){
+    var m = arrayMensajes[i];
+    var div = document.createElement("div");
+    div.className = "mensaje";
+    div.innerHTML = "<strong>" + m.de + ":</strong> " + m.texto;
     caja.appendChild(div);
   }
-  caja.scrollTop=caja.scrollHeight;
+  caja.scrollTop = caja.scrollHeight;
 }
-
-window.onload=function(){
-  cargarMensajes();
-};
 </script>
 </body>
 </html>
